@@ -1,9 +1,8 @@
 # Language runtimes and their package managers.
 #
-# Version specs here are ranges, not exact pins. Exact versions come from the
-# global lock files that fleet's `loadout` generates with `mise lock --global`
-# per profile and platform; `mise install --locked` then installs exactly those.
-# Without a lock file, "24" means the newest 24.x and "latest" the newest release.
+# Version specs here are ranges, not exact pins. loadout ships no lock files
+# today, so "24" means the newest 24.x and "latest" the newest release, and
+# `mise upgrade` moves to newer ones.
 
 [tools]
 uv = "latest"

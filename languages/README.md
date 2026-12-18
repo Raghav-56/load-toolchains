@@ -20,7 +20,7 @@ Rust links through a C compiler. Install the [`cc`](../cc/) component on Linux, 
 
 ## Versions
 
-The specs are ranges. fleet's `loadout` pins exact versions with global lock files made by `mise lock --global`, and installs with `mise install --locked`. Without a lock file, `24` means the newest 24.x.
+The specs are ranges. loadout ships no lock files today, so `24` means the newest 24.x and `latest` the newest release; `mise upgrade` (the `upgrades` Component) moves to newer ones.
 
 ## Rust and existing installs
 

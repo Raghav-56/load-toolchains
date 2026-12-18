@@ -21,7 +21,11 @@ These platform rows were checked with `mise lock --platform linux-x64,linux-arm6
 
 ## Versions
 
-The specs are `latest`. fleet's `loadout` pins exact versions with global lock files from `mise lock --global`, installed with `mise install --locked`.
+The specs are `latest`. loadout ships no lock files today, so each install takes the newest release and `mise upgrade` (the `upgrades` Component) moves to the next one.
+
+## Windows PATH
+
+A hook adds `%LOCALAPPDATA%\mise\shims` to the end of the user PATH, so Git Bash, editors and other programs outside an activated PowerShell find these tools. Copies from other installers (cargo, WinGet, Chocolatey) that come earlier on PATH still win; remove them.
 
 ## Install
 

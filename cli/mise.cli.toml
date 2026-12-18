@@ -1,5 +1,5 @@
-# Command-line tools. Version specs are ranges; exact versions come from the
-# lock files that fleet's `loadout` generates (see ../languages/mise.languages.toml).
+# Command-line tools. Version specs are ranges; with no lock file, `latest`
+# means the newest release and `mise upgrade` moves to the next one.
 
 [tools]
 github-cli = "latest"        # provides `gh`
@@ -16,3 +16,10 @@ jq = "latest"
 
 [bootstrap.packages]
 "winget:eza-community.eza" = { version = "latest", os = "windows" }
+
+# Windows: mise's shims on the user PATH, for programs outside an activated
+# PowerShell. Linux shells get them from the bash Component.
+[bootstrap.hooks.post-dotfiles]
+description = "Add mise's shims to the user PATH on Windows"
+run = 'true'   # Windows only
+run_windows = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "{{ config_root }}/path-shims.ps1"'
