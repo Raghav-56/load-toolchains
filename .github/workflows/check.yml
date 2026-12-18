@@ -37,11 +37,9 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2
+      - uses: ./.github/actions/setup-mise
         with:
           version: ${{ env.MISE_VERSION }}
-          install: false
-          cache: false
       - name: Dry-run ${{ matrix.component }} in a temporary home
         run: |
           T="$RUNNER_TEMP/home-${{ matrix.component }}"
@@ -64,11 +62,9 @@ jobs:
         component: [languages, cli]
     steps:
       - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2
+      - uses: ./.github/actions/setup-mise
         with:
           version: ${{ env.MISE_VERSION }}
-          install: false
-          cache: false
       - name: Install ${{ matrix.component }} in a temporary home
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -84,7 +80,8 @@ jobs:
           mise install
           mise ls
           case "${{ matrix.component }}" in
-            languages) tools="node uv bun pnpm cargo go cmake ninja" ;;
+            languages) tools="node uv bun pnpm cargo cmake ninja" ;;
             cli) tools="gh rg fd fzf zoxide eza nvim jq" ;;
           esac
           for t in $tools; do mise exec -- "$t" --version; done
+          if [ "${{ matrix.component }}" = languages ]; then mise exec -- go version; fi
