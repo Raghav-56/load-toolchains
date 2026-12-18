@@ -1,0 +1,16 @@
+# Language runtimes and their package managers.
+#
+# Version specs here are ranges, not exact pins. Exact versions come from the
+# global lock files that fleet's `loadout` generates with `mise lock --global`
+# per profile and platform; `mise install --locked` then installs exactly those.
+# Without a lock file, "24" means the newest 24.x and "latest" the newest release.
+
+[tools]
+uv = "latest"
+bun = "latest"
+node = "24"          # Active LTS line; also provides npm and npx
+pnpm = "latest"
+rust = "stable"      # mise core backend; drives rustup, reuses ~/.rustup and ~/.cargo
+go = "1"
+cmake = "latest"
+ninja = "latest"
