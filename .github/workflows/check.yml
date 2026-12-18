@@ -1,0 +1,90 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  MISE_VERSION: "2026.12.10"
+
+jobs:
+  toml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse every TOML file
+        run: |
+          python3 - <<'PY'
+          import pathlib, tomllib
+          files = sorted(p for p in pathlib.Path(".").rglob("*.toml") if ".git" not in p.parts)
+          assert files, "no TOML files found"
+          for p in files:
+              tomllib.loads(p.read_text(encoding="utf-8"))
+              print("ok", p)
+          PY
+
+  dry-run:
+    needs: toml
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        component: [languages, cc, cli]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+        with:
+          version: ${{ env.MISE_VERSION }}
+          install: false
+          cache: false
+      - name: Dry-run ${{ matrix.component }} in a temporary home
+        run: |
+          T="$RUNNER_TEMP/home-${{ matrix.component }}"
+          mkdir -p "$T/.config/mise/conf.d" "$T/work"
+          cp -r "${{ matrix.component }}" "$T/.config/mise/conf.d/${{ matrix.component }}"
+          echo 'env = ["${{ matrix.component }}"]' > "$T/.config/mise/miserc.local.toml"
+          export HOME="$T" USERPROFILE="$T" MISE_CONFIG_DIR="$T/.config/mise" \
+            MISE_DATA_DIR="$T/.local/share/mise" MISE_CACHE_DIR="$T/.cache/mise" \
+            MISE_STATE_DIR="$T/.local/state/mise" MISE_CEILING_PATHS="$T"
+          cd "$T/work"
+          mise --version
+          mise bootstrap --dry-run
+
+  install:
+    needs: toml
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [languages, cli]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+        with:
+          version: ${{ env.MISE_VERSION }}
+          install: false
+          cache: false
+      - name: Install ${{ matrix.component }} in a temporary home
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          T="$RUNNER_TEMP/home-${{ matrix.component }}"
+          mkdir -p "$T/.config/mise/conf.d" "$T/work"
+          cp -r "${{ matrix.component }}" "$T/.config/mise/conf.d/${{ matrix.component }}"
+          echo 'env = ["${{ matrix.component }}"]' > "$T/.config/mise/miserc.local.toml"
+          export HOME="$T" MISE_CONFIG_DIR="$T/.config/mise" \
+            MISE_DATA_DIR="$T/.local/share/mise" MISE_CACHE_DIR="$T/.cache/mise" \
+            MISE_STATE_DIR="$T/.local/state/mise" MISE_CEILING_PATHS="$T"
+          cd "$T/work"
+          mise install
+          mise ls
+          case "${{ matrix.component }}" in
+            languages) tools="node uv bun pnpm cargo go cmake ninja" ;;
+            cli) tools="gh rg fd fzf zoxide eza nvim jq" ;;
+          esac
+          for t in $tools; do mise exec -- "$t" --version; done
