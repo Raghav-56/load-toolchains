@@ -1,0 +1,15 @@
+# C and C++ toolchain from the operating system's package manager.
+# Needs sudo (apt) or a UAC prompt (winget). mise never removes these packages.
+
+[bootstrap.packages]
+# Linux (Debian, Ubuntu): compiler, linker, make, headers
+"apt:build-essential" = { version = "latest", os = "linux" }
+"apt:clang" = { version = "latest", os = "linux" }
+"apt:pkg-config" = { version = "latest", os = "linux" }
+
+# Windows: LLVM and clang
+"winget:LLVM.LLVM" = { version = "latest", os = "windows" }
+
+# Not declared: Visual Studio Build Tools. The C++ workload needs installer
+# arguments (--add Microsoft.VisualStudio.Workload.VCTools) and mise's winget
+# manager takes no arguments, only an id and a version. See README.md.
