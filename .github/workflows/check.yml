@@ -30,7 +30,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        component: [languages, cc, cli]
+        component: [languages, cc, cli, upgrades]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -55,6 +55,22 @@ jobs:
           cd "$T/work"
           mise --version
           mise bootstrap --dry-run
+      - name: Verify Windows upgrade task registration
+        if: runner.os == 'Windows' && matrix.component == 'upgrades'
+        shell: powershell
+        run: |
+          $user = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+          $name = "mise-upgrade-$user"
+          try {
+            & .\upgrades\register-task.ps1
+            & .\upgrades\register-task.ps1
+            $task = Get-ScheduledTask -TaskName $name
+            if (@($task).Count -ne 1 -or !$task.Settings.StartWhenAvailable) {
+              throw 'Expected one upgrade task with StartWhenAvailable'
+            }
+          } finally {
+            Unregister-ScheduledTask -TaskName $name -Confirm:$false -ErrorAction SilentlyContinue
+          }
 
   install:
     needs: toml

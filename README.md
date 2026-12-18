@@ -7,6 +7,7 @@ Toolchain components for [mise](https://mise.jdx.dev): language runtimes, a C/C+
 | [`languages`](languages/) | uv, bun, node (24) with npm, pnpm, rust, go, cmake, ninja | `[tools]` | no |
 | [`cc`](cc/) | build-essential, clang, pkg-config (Linux); LLVM (Windows) | `[bootstrap.packages]` | yes |
 | [`cli`](cli/) | gh, ripgrep, fd, fzf, zoxide, eza, neovim, jq | `[tools]`, plus winget for eza on Windows | Windows only, for eza |
+| [`upgrades`](upgrades/) | Daily mise tool upgrades | systemd user timer or Windows Scheduled Task | no |
 
 Platforms: linux-x64, linux-arm64 and windows-x64. Windows arm64 and macOS are not covered.
 

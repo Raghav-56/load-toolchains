@@ -1,0 +1,8 @@
+[dotfiles]
+"~/.config/systemd/user/mise-upgrade.service" = { source = "mise-upgrade.service", mode = "copy", variants = [{ os = "linux" }] }
+"~/.config/systemd/user/mise-upgrade.timer" = { source = "mise-upgrade.timer", mode = "copy", variants = [{ os = "linux" }] }
+
+[bootstrap.hooks.post-dotfiles]
+description = "Schedule daily mise tool upgrades for the current user"
+run = 'if [ "$(uname -s)" = Linux ]; then sh "{{ config_root }}/enable-timer.sh"; fi'
+run_windows = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "{{ config_root }}/register-task.ps1"'

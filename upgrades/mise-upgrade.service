@@ -1,0 +1,9 @@
+[Unit]
+Description=Upgrade mise tools
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h
+ExecStart=%h/.local/bin/mise upgrade
+Nice=10
+IOSchedulingClass=idle
