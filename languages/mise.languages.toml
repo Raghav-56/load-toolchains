@@ -19,3 +19,4 @@ ninja = "latest"
 [bootstrap.hooks.post-dotfiles]
 description = "Link ~/.local/bin/{uv,uvx} and ~/.bun/bin/{bun,bunx} to mise's latest installs"
 run = 'if [ "$(uname -s)" = Linux ]; then sh "{{ config_root }}/link-tools.sh"; fi'
+run_windows = 'exit 0'   # Linux only; without this, cmd would try to run the sh line
