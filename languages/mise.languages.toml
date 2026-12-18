@@ -14,3 +14,8 @@ rust = "stable"      # mise core backend; drives rustup, reuses ~/.rustup and ~/
 go = "1"
 cmake = "latest"
 ninja = "latest"
+
+# Stable paths for tools that services start by absolute path. Linux only.
+[bootstrap.hooks.post-dotfiles]
+description = "Link ~/.local/bin/{uv,uvx} and ~/.bun/bin/{bun,bunx} to mise's latest installs"
+run = 'if [ "$(uname -s)" = Linux ]; then sh "{{ config_root }}/link-tools.sh"; fi'

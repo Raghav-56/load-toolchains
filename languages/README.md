@@ -59,3 +59,7 @@ mise exec -- go version
 ## Remove
 
 Run `mise bootstrap unapply languages --dry-run` while the folder is still in place, or `mise uninstall <tool>` per tool. `~/.rustup` and `~/.cargo` stay and need removing by hand.
+
+## Stable paths (Linux)
+
+A hook links `~/.local/bin/uv`, `uvx` and `~/.bun/bin/bun`, `bunx` to mise's copies through its `latest` install link, which every upgrade moves. These are the paths uv's and bun's own installers use, so services, cron jobs and plugins that start them by absolute path keep working after the standalone installs are removed. A regular file at one of these paths is left alone with a warning; remove the standalone install first.
