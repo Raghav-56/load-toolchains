@@ -1,36 +1,34 @@
-# upgrades
+# Daily tool upgrades
 
-Add `"upgrades"` to the `env` list in `~/.config/mise/miserc.local.toml` and run
-`mise bootstrap` to set up daily tool upgrades without admin access. Rerun
-bootstrap to refresh the schedule.
+Copy this folder to mise's `conf.d/upgrades` directory. Add `"upgrades"` to the
+`env` list in `miserc.local.toml` and run `mise bootstrap`. Rerun bootstrap to
+refresh the schedule.
 
-The scheduled command is `mise upgrade`. It runs from your home directory
-with the mise configuration already on the machine and updates tools with
-moving versions such as `latest`, `stable`, `24`, and `1`. It uses your
-mise release-age setting (24 hours by default) and mise's default pruning
-of replaced versions. The scheduled run does not pull or apply configuration.
+The daily job runs `mise upgrade` from your home directory. Mise resolves
+moving versions such as `latest`, `stable`, `24`, and `1` against the config
+already on the machine. The job never pulls a config repo or runs bootstrap.
+Mise uses your `minimum_release_age` setting, which defaults to 24 hours, and
+its default pruning policy for replaced versions.
 
 ## Linux
 
-Bootstrap copies the service and timer into `~/.config/systemd/user/`. If the
+Bootstrap copies the service and timer to `~/.config/systemd/user/`. If the
 user systemd instance is reachable, the hook reloads it and enables
 `mise-upgrade.timer`. The timer runs daily with up to an hour of random delay
-and catches up after missed runs. The service uses `~/.local/bin/mise` and
-runs at reduced CPU and I/O priority.
+and catches up after missed runs. The service runs `~/.local/bin/mise` at
+reduced CPU and I/O priority.
 
-Check the timer with `systemctl --user status mise-upgrade.timer` and read
-logs with `journalctl --user -u mise-upgrade.service`. If the user systemd
-instance is unavailable, rerun bootstrap from a session where it is reachable.
-Use `loginctl enable-linger` if you want the timer to run without a login
-session.
+Check the timer with `systemctl --user status mise-upgrade.timer` and read the
+logs with `journalctl --user -u mise-upgrade.service`. If bootstrap skips the
+timer, rerun it from a session with access to the user systemd instance.
+Use `loginctl enable-linger` to keep that instance running after logout.
 
 ## Windows
 
-Bootstrap creates or updates a Scheduled Task named `mise-upgrade-<user SID>`.
-It runs under your account at limited privilege while you are logged in, with
-a hidden window. The task runs daily with up to an hour of random delay and
-can run after a missed start when your session is available. Registration
-looks for `%USERPROFILE%\.local\bin\mise.exe` first, then searches PATH.
+Bootstrap registers `mise-upgrade-<user SID>` under your account at limited
+privilege. It looks for `%USERPROFILE%\.local\bin\mise.exe` first, then searches
+PATH. The hidden task runs with a hidden PowerShell window while you are
+logged in. It runs daily with up to an hour of random delay and can catch up
+after a missed start when your session is available.
 
-Check the exit code under Last Run Result in Task Scheduler. The History tab
-shows execution events when task history is enabled.
+Check Last Run Result in Task Scheduler for the exit code.

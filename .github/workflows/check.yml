@@ -54,7 +54,23 @@ jobs:
             MISE_STATE_DIR="$T/.local/state/mise" MISE_CEILING_PATHS="$T"
           cd "$T/work"
           mise --version
-          mise bootstrap --dry-run
+          plan=$(mise bootstrap --dry-run 2>&1)
+          printf '%s\n' "$plan"
+          if [ "${{ matrix.component }}" = upgrades ]; then
+            if [ "$RUNNER_OS" = Windows ]; then
+              [[ "$plan" == *register-task.ps1* && "$plan" != *mise-upgrade.service* && "$plan" != *mise-upgrade.timer* ]]
+            else
+              [[ "$plan" == *enable-timer.sh* && "$plan" == *mise-upgrade.service* && "$plan" == *mise-upgrade.timer* ]]
+              mkdir -p "$HOME/.local/bin"
+              ln -s "$(command -v mise)" "$HOME/.local/bin/mise"
+              printf '#!/bin/sh\nexit 1\n' > "$HOME/.local/bin/systemctl"
+              chmod +x "$HOME/.local/bin/systemctl"
+              export PATH="$HOME/.local/bin:$PATH" XDG_RUNTIME_DIR="$HOME/run"
+              mkdir -m 700 "$XDG_RUNTIME_DIR"
+              for run in 1 2; do mise bootstrap --only dotfiles; done
+              systemd-analyze --user verify "$HOME"/.config/systemd/user/mise-upgrade.{service,timer}
+            fi
+          fi
       - name: Verify Windows upgrade task registration
         if: runner.os == 'Windows' && matrix.component == 'upgrades'
         shell: powershell
@@ -65,8 +81,8 @@ jobs:
             & .\upgrades\register-task.ps1
             & .\upgrades\register-task.ps1
             $task = Get-ScheduledTask -TaskName $name
-            if (@($task).Count -ne 1 -or !$task.Settings.StartWhenAvailable) {
-              throw 'Expected one upgrade task with StartWhenAvailable'
+            if (@($task).Count -ne 1 -or !$task.Settings.StartWhenAvailable -or !$task.Settings.Hidden) {
+              throw 'Expected one hidden upgrade task with StartWhenAvailable'
             }
           } finally {
             Unregister-ScheduledTask -TaskName $name -Confirm:$false -ErrorAction SilentlyContinue
