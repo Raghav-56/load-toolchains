@@ -1,0 +1,18 @@
+# Command-line tools. Version specs are ranges; exact versions come from the
+# lock files that fleet's `loadout` generates (see ../languages/mise.languages.toml).
+
+[tools]
+github-cli = "latest"        # provides `gh`
+ripgrep = "latest"
+fd = "latest"
+fzf = "latest"
+zoxide = "latest"
+# The registry's aqua backend for eza is Linux-only, and its fallbacks need a
+# Rust toolchain, so Windows uses winget below.
+eza = { version = "latest", os = ["linux"] }
+# The registry lists the vfox plugin first; name the aqua backend directly.
+"aqua:neovim/neovim" = "latest"
+jq = "latest"
+
+[bootstrap.packages]
+"winget:eza-community.eza" = { version = "latest", os = "windows" }
