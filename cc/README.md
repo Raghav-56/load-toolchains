@@ -40,3 +40,7 @@ gcc --version && clang --version && pkg-config --version
 ## Remove
 
 mise never uninstalls these. Use `sudo apt-get remove ...` or `winget uninstall LLVM.LLVM`.
+
+## Windows note
+
+The first `winget` call on a machine asks you to accept the Microsoft Store source agreements. mise reports that as a failure of `winget list`. Run `winget list --accept-source-agreements` once by hand (CI does the same).

@@ -40,6 +40,9 @@ jobs:
       - uses: ./.github/actions/setup-mise
         with:
           version: ${{ env.MISE_VERSION }}
+      - name: Accept winget source agreements (a fresh runner has not)
+        if: runner.os == 'Windows'
+        run: winget list --accept-source-agreements --disable-interactivity > /dev/null || true
       - name: Dry-run ${{ matrix.component }} in a temporary home
         run: |
           T="$RUNNER_TEMP/home-${{ matrix.component }}"
